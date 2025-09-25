@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aachi Masala — Dasara Navaratri Orders</title>
+  <style>
+    :root{--brand:#c62828;--accent:#f4c242;--muted:#777}
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial;margin:0;background:#fff}
+    .container{max-width:480px;margin:24px auto;padding:20px}
+    header{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+    .banner{width:120px;height:120px;background:#eee;display:flex;align-items:center;justify-content:center;border-radius:8px;overflow:hidden}
+    .banner img{width:100%;height:100%;object-fit:cover}
+    h1{margin:0;font-size:20px}
+    .sub{color:var(--muted);margin-top:6px}
+    .card{border:1px solid #eee;border-radius:8px;padding:16px;margin-top:18px;box-shadow:0 1px 4px rgba(0,0,0,0.03)}
+    label{display:block;font-weight:600;margin:12px 0 6px}
+    input[type=text], input[type=tel], select{width:100%;padding:10px;border-radius:6px;border:1px solid #ddd;font-size:14px}
+    .small-grey{font-size:12px;color:#999}
+    .grid{display:grid;grid-template-columns:1fr;gap:12px}
+    .full{grid-column:1/-1}
+    .product-section{margin-top:16px}
+    .product-title{font-weight:700;margin-bottom:8px}
+    .sku-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:6px}
+    .sku-label{font-size:14px;min-width:60px}
+    input[type=range]{width:120px} /* half-length slider */
+    .qty-display{font-weight:600;color:#c62828;min-width:40px;text-align:center}
+    .qty-input{width:50px;padding:4px;border:1px solid #ddd;border-radius:4px;text-align:center;font-size:14px}
+    button{width:100%;background:var(--brand);color:#fff;padding:10px 14px;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-top:12px}
+    .secondary{background:#eee;color:#333}
+    .note{font-size:13px;color:#555;margin-top:8px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="banner">
+        <img src="AACHI_BANNER.png" alt="Aachi Banner" onerror="this.style.opacity=.35;this.title='Replace AACHI_BANNER.png with your banner image in the repo'" />
+      </div>
+      <h1>Aachi Masala — Dasara Navaratri Orders /  ఆచి  మసాలా దసరా నవరాత్రి ఆర్డర్లు</h1>
+      <div class="sub">ఆచి తయారీలను ఆర్డర్ చేయండి ! — Order Aachi products</div>
+    </header>
+
+    <form id="orderForm" class="card" onsubmit="return handleSubmit(event)">
+
+      <label for="mobile">మొబైల్ నంబర్ / Mobile No.</label>
+      <input id="mobile" name="mobile" type="tel" inputmode="numeric" pattern="\d{10}" maxlength="10" placeholder="Enter 10-digit mobile number" required />
+      <div class="note">Once you enter a valid 10-digit mobile number the system will check and prefill details below (if available).</div>
+
+      <div class="grid">
+        <label for="shopName">షాప్ పేరు / Shop Name</label>
+        <input id="shopName" name="shopName" type="text" placeholder="Shop name" />
+
+        <label for="shopId">Shop ID <span class="small-grey">(prefill if available)</span></label>
+        <input id="shopId" name="shopId" type="text" placeholder="shop id" style="color:#666" />
+
+        <label for="address">షాప్ చిరునామా / Shop Address</label>
+        <input id="address" name="address" type="text" placeholder="Address" />
+
+        <label for="town">పట్టణం / Town</label>
+        <input id="town" name="town" type="text" placeholder="Town" />
+
+        <label for="state">State</label>
+        <select id="state" name="state">
+          <option value="">Select State</option>
+          <option>Telangana</option>
+          <option>Andhra Pradesh</option>
+          <option>Karnataka</option>
+          <option>Tamil Nadu</option>
+          <option>Maharashtra</option>
+        </select>
+
+        <label for="district">జిల్లా / District</label>
+        <select id="district" name="district">
+          <option value="">Select District</option>
+          <option>Hyderabad</option>
+          <option>Rangareddy</option>
+          <option>Guntur</option>
+          <option>Krishna</option>
+        </select>
+      </div>
+
+      <div class="product-section" id="products">
+        <div class="product-title">Chilli Powder / కారం పొడి</div>
+      </div>
+
+      <button type="submit">Submit Order</button>
+      <button type="button" class="secondary" onclick="downloadSampleCSVs()">Download Sample CSVs</button>
+
+      <div id="message" class="note"></div>
+    </form>
+
+  </div>
+
+  <script>
+    const retailerData = {
+      "919876543210": {shopName:"Sri Krishna Stores", shopId:"sk123", address:"12 MG Road", town:"Hyderabad", state:"Telangana", district:"Hyderabad"}
+    };
+
+    const products = {
+      chilli: [
+        {sku:'Rs.5', defaultUnit:'Saram', productId:'CH_RS5'},
+        {sku:'Rs.10', defaultUnit:'Saram', productId:'CH_RS10'},
+        {sku:'100g', defaultUnit:'Kg', productId:'CH_100G'}
+      ]
+    };
+
+    function createSliderRow(product, containerId){
+      const container = document.getElementById(containerId);
+      product.forEach(p=>{
+        const row = document.createElement('div');
+        row.className = 'sku-row';
+        row.innerHTML = `
+          <span class='sku-label'>SKU: ${p.sku}</span>
+          <span>[${p.defaultUnit}]</span>
+          <input type='range' min='0' max='50' step='1' value='0' data-productid='${p.productId}' onchange='updateQty(this)' />
+          <input type='number' min='0' max='50' value='0' class='qty-input' data-productid='${p.productId}' onchange='updateSlider(this)' />
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    function updateQty(slider){
+      const qtyInput = document.querySelector(`.qty-input[data-productid='${slider.dataset.productid}']`);
+      qtyInput.value = slider.value;
+    }
+
+    function updateSlider(input){
+      const slider = document.querySelector(`input[type='range'][data-productid='${input.dataset.productid}']`);
+      slider.value = input.value;
+    }
+
+    createSliderRow(products.chilli, 'products');
+
+    const mobileInput = document.getElementById('mobile');
+    mobileInput.addEventListener('blur', ()=>{
+      const v = mobileInput.value.replace(/\D/g,'');
+      if(v.length===10){
+        const data = retailerData[v];
+        if(data){
+          document.getElementById('shopName').value = data.shopName || '';
+          const shopIdEl = document.getElementById('shopId');
+          shopIdEl.value = data.shopId || '';
+          shopIdEl.style.color = '#666';
+          document.getElementById('address').value = data.address || '';
+          document.getElementById('town').value = data.town || '';
+          document.getElementById('state').value = data.state || '';
+          document.getElementById('district').value = data.district || '';
+          showMessage('Prefilled details found for this mobile number. You can edit before submitting.');
+        }
+      }
+    });
+
+    function showMessage(m){
+      const el = document
